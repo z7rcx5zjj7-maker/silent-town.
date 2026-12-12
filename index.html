@@ -1,14 +1,42 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#080b0e"><title>SILENT TOWN — Chapter 1</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b0d">
+  <title>SILENT TOWN — Chapter 1</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loading"><div class="logo">SILENT TOWN</div><div class="sub">CHAPTER 1 · THE ARRIVAL</div><div class="loadline"><i></i></div><div class="loadnote">PREPARAZIONE DELLA CITTÀ…</div></div>
-<div id="intro" class="panel"><div class="eyebrow">UN LUOGO CHE NON DOVREBBE ESISTERE</div><h1>SILENT<br><span>TOWN</span></h1><p>Ti sei svegliato ai margini di un paese che non compare su nessuna mappa. La strada alle tue spalle è scomparsa nella nebbia.</p><button id="start">ENTRA NEL PAESE</button><small>ESPLORA · TROVA INDIZI · NON FIDARTI DEL SILENZIO</small></div>
-<div id="hud" class="hidden"><div class="topbar"><div class="chapter">SILENT TOWN <span>／ CHAPTER 1</span></div><div id="objective">TROVA UN MODO PER ENTRARE IN PAESE</div></div><div id="hint"></div><div id="crosshair">＋</div><div class="bottom"><div class="status"><span class="dot"></span> NOTTE · 02:17</div><button id="torch" aria-label="Torcia">◉ <span>TORCIA</span></button></div><div id="joystick"><div id="stick"></div></div><div id="lookzone">TRASCINA PER GUARDARE</div><button id="interact" class="hidden">INTERAGISCI</button></div>
-<div id="note" class="panel hidden"><div class="eyebrow">DOCUMENTO TROVATO</div><h2>Una pagina strappata</h2><p>«Se senti il campanile, non guardare verso la piazza. Non importa cosa ti sembra di vedere.»</p><button id="closeNote">CHIUDI</button></div>
-<script type="module" src="game.js"></script>
-</body></html>
+  <div id="game"></div>
+  <div id="vignette"></div>
+  <div id="hud">
+    <div class="topline">
+      <div class="brand">SILENT TOWN <span>CHAPTER 1</span></div>
+      <div class="status"><span id="objective">TROVA LA CASA 07</span><span id="battery">TORCIA 100%</span></div>
+    </div>
+    <div id="hint">La strada è deserta. Trova la casa con il numero 07.</div>
+    <div id="crosshair"></div>
+    <div id="message" aria-live="polite"></div>
+    <div id="touch-ui">
+      <div id="joystick"><div id="stick"></div><small>MUOVITI</small></div>
+      <div id="look-pad"><span>TRASCINA PER GUARDARE</span></div>
+      <div class="actions">
+        <button id="flashlight" aria-label="Torcia">TORCIA <b>ON</b></button>
+        <button id="interact" aria-label="Interagisci">INTERAGISCI</button>
+      </div>
+    </div>
+    <div id="desktop-help">WASD: muovi · mouse: guarda · F: torcia · E: interagisci</div>
+  </div>
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="eyebrow">UN PAESE CHE NON DOVREBBE ESISTERE</div>
+      <h1>SILENT<br><i>TOWN</i></h1>
+      <p>La nebbia copre ogni cosa. Qualcuno ha lasciato una luce accesa nella casa 07.</p>
+      <button id="start">ENTRA NEL PAESE</button>
+      <small>Esperienza 3D · Capitolo 1 · Usa le cuffie</small>
+    </div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
