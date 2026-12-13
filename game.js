@@ -1,14 +1,15 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $=s=>document.querySelector(s), root=$('#game');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b1214); scene.fog=new THREE.FogExp2(0x111a1c,.019);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x10191b); scene.fog=new THREE.FogExp2(0x172123,.012);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.08,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)); renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.88; root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9aabb0,0x151817,.55));
-const moon=new THREE.DirectionalLight(0xa6b8bf,.55);moon.position.set(-15,24,12);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xb9cbd0,0x252a27,1.05));
+scene.add(new THREE.AmbientLight(0x718078,.32));
+const moon=new THREE.DirectionalLight(0xb9cbd0,.82);moon.position.set(-15,24,12);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);scene.add(moon);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const M={road:mat(0x252c2c),pavement:mat(0x555750),wall1:mat(0x565249),wall2:mat(0x45504d),roof:mat(0x242b2a),dark:mat(0x141b1a),wood:mat(0x4b3b2b),glass:mat(0x1c3032),door:mat(0x332b23),metal:mat(0x555d59,.5),paper:mat(0xd0c8b1),red:mat(0x4c2926)};
 function mesh(geo,material,x,y,z,parent=scene){let o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -19,11 +20,24 @@ for(let z=18;z>-105;z-=13)cube(.16,.025,4.4,mat(0x747b73),0,-.015,z);
 const houses=[],doors=[],pickups=[],lights=[];
 function addHouse(x,z,side,n,hero=false){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let w=hero?9:6.1,h=hero?4.7:4.15,d=hero?6.5:6;
- cube(w,h,d,hero?M.wall1:(n%2?M.wall1:M.wall2),0,h/2,0,g);
- const roof=mesh(new THREE.ConeGeometry(hero?7:4.8,hero?2.8:2.2,4),M.roof,0,h+(hero?1.1:.85),0,g);roof.rotation.y=Math.PI/4;roof.scale.z=.88;
  const front=side===1?d/2+.08:-d/2-.08, rot=side===1?0:Math.PI;
- const door=cube(hero?1.35:1.05,hero?2.5:2.2,.16,M.door,0,hero?1.25:1.1,front,g);door.rotation.y=rot;
- const knob=mesh(new THREE.SphereGeometry(.065,10,8),M.metal,.4,1.15,front+(side===1?.12:-.12),g);
+ let door,doorPivot=null;
+ if(hero){
+  const dw=1.65,th=.2;
+  cube(.2,h,d,M.wall1,-w/2+.1,h/2,0,g);cube(.2,h,d,M.wall1,w/2-.1,h/2,0,g);
+  cube(w,h,th,M.wall1,0,h/2,-d/2+.1,g);
+  cube((w-dw)/2,h,th,M.wall1,-(w+dw)/4,h/2,d/2-.1,g);
+  cube((w-dw)/2,h,th,M.wall1,(w+dw)/4,h/2,d/2-.1,g);
+  cube(dw,h-2.5,th,M.wall1,0,2.5+(h-2.5)/2,d/2-.1,g);
+  doorPivot=new THREE.Group();doorPivot.position.set(-dw/2,0,front);g.add(doorPivot);
+  door=cube(dw,2.5,.13,M.door,dw/2,1.25,0,doorPivot);
+  mesh(new THREE.SphereGeometry(.065,10,8),M.metal,dw-.16,1.15,.1,doorPivot);
+ }else{
+  cube(w,h,d,(n%2?M.wall1:M.wall2),0,h/2,0,g);
+  door=cube(1.05,2.2,.16,M.door,0,1.1,front,g);door.rotation.y=rot;
+  mesh(new THREE.SphereGeometry(.065,10,8),M.metal,.4,1.15,front+(side===1?.12:-.12),g);
+ }
+ const roof=mesh(new THREE.ConeGeometry(hero?7:4.8,hero?2.8:2.2,4),M.roof,0,h+(hero?1.1:.85),0,g);roof.rotation.y=Math.PI/4;roof.scale.z=.88;
  for(const wx of (hero?[-2.8,2.8]:[-1.85,1.85])){
   cube(1.48,1.48,.18,M.dark,wx,2.55,front,g);
   const win=cube(1.22,1.22,.08,(hero&&wx>0)||(!hero&&n%7===0&&wx>0)?new THREE.MeshStandardMaterial({color:0xb98d55,emissive:0x9b6928,emissiveIntensity:1.35}):M.glass,wx,2.55,front+(side===1?.12:-.12),g);
@@ -36,7 +50,7 @@ function addHouse(x,z,side,n,hero=false){
  const c=document.createElement('canvas');c.width=128;c.height=128;let cx=c.getContext('2d');cx.fillStyle='#d5d0bd';cx.fillRect(0,0,128,128);cx.fillStyle='#1b2423';cx.font='bold 72px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(String(n).padStart(2,'0'),64,67);
  let sign=mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),-.72,2.8,front+(side===1?.15:-.15),g);sign.rotation.y=rot;
  houses.push({x,z,w,d,g,n,hero});
- if(hero){const lamp=new THREE.PointLight(0xd0a36b,.9,10);lamp.position.set(0,3.4,side*(d/2+1));g.add(lamp);doors.push({x,z,side,d,hero:true,open:false,mesh:door,group:g})}
+ if(hero){const lamp=new THREE.PointLight(0xe6b978,2.0,15);lamp.position.set(0,3.4,side*(d/2+1));g.add(lamp);doors.push({x,z,side,d,hero:true,open:false,angle:0,pivot:doorPivot,mesh:door,group:g,frontZ:z+front,doorWidth:1.65})}
  else doors.push({x,z,side,d,hero:false,open:false,mesh:door,group:g});
 }
 let n=1;for(let z=15;z>-96;z-=14){addHouse(-14,z,-1,n++);addHouse(14,z,1,n++)}
@@ -47,19 +61,23 @@ for(let z=10;z>-100;z-=21)for(const s of [-1,1]){
 }
 for(let z=12;z>-100;z-=24)for(const s of [-1,1]){
  const x=s*7.7;cube(.15,5.5,.15,M.dark,x,2.7,z);cube(.8,.13,.28,M.dark,x+s*.3,5.35,z);
- const l=new THREE.PointLight(0xd6b77f,1.1,15,2);l.position.set(x+s*.3,5.05,z);scene.add(l);lights.push(l);
+ const l=new THREE.PointLight(0xe4c58e,2.0,19,2);l.position.set(x+s*.3,5.05,z);scene.add(l);lights.push(l);
  mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:0xffdca2}),l.position.x,l.position.y,l.position.z);
 }
 // Hero house interior, doorway opens into a furnished room.
-const room=new THREE.Group();scene.add(room);room.visible=false;const iz=-42;
-cube(9,.2,10,mat(0x34312b),0,0,iz,room);
-cube(9,4.3,.2,M.wall1,0,2.15,iz-5,room);cube(9,4.3,.2,M.wall1,0,2.15,iz+5,room);
+const room=new THREE.Group();scene.add(room);room.visible=false;const iz=-39.67;
+cube(9,.2,10,mat(0x514b40),0,0,iz,room);
+cube(9,4.3,.2,M.wall1,0,2.15,iz-5,room);
+const roomDoorW=1.65;
+cube((9-roomDoorW)/2,4.3,.2,M.wall1,-(9+roomDoorW)/4,2.15,iz+5,room);
+cube((9-roomDoorW)/2,4.3,.2,M.wall1,(9+roomDoorW)/4,2.15,iz+5,room);
+cube(roomDoorW,1.8,.2,M.wall1,0,3.4,iz+5,room);
 cube(.2,4.3,10,M.wall2,-4.5,2.15,iz,room);cube(.2,4.3,10,M.wall2,4.5,2.15,iz,room);cube(9,.2,10,M.roof,0,4.3,iz,room);
 cube(2.2,.18,1.3,M.wood,0,1.08,iz-1.3,room);for(const x of [-.9,.9])cube(.13,1,.13,M.wood,x,.52,iz-1.3,room);
 cube(.6,.03,.42,M.paper,.25,1.19,iz-1.3,room);
 cube(1.4,1.2,.9,M.wood,-2.3,.65,iz+1,room);cube(1.45,.12,1,M.red,-2.3,1.3,iz+1,room);
 cube(.8,1.8,.12,M.dark,3, .9,iz-3.8,room);
-const roomLamp=new THREE.PointLight(0xc69c64,1.25,12);roomLamp.position.set(0,3.8,iz-1);room.add(roomLamp);
+const roomLamp=new THREE.PointLight(0xe0b879,2.4,16);roomLamp.position.set(0,3.8,iz-1);room.add(roomLamp);
 // Side rooms and small environmental props outside.
 for(let z=-2;z>-90;z-=17){cube(.8,.8,.8,M.dark,-8,.4,z);cube(.8,.8,.8,M.dark,8,.4,z-5)}
 // Clue, key and battery are visible pickups.
@@ -80,7 +98,8 @@ let entityState='patrol',entityTimer=0,entitySeen=false;
 // Player and controls.
 const player={pos:new THREE.Vector3(0,1.68,13),yaw:Math.PI,pitch:0,speed:4.7};
 camera.position.copy(player.pos);
-const flashlight=new THREE.SpotLight(0xe4eadf,5,34,Math.PI/7,.38,1.3);scene.add(flashlight);
+const flashlight=new THREE.SpotLight(0xf1f3e8,78,43,Math.PI/8,.48,1.15);scene.add(flashlight);
+const flashlightFill=new THREE.PointLight(0xe7eee4,2.8,9,2);scene.add(flashlightFill);
 const flashTarget=new THREE.Object3D();scene.add(flashTarget);flashlight.target=flashTarget;
 let flashOn=true,battery=100,hasNote=false,hasKey=false,inside=false,gameStarted=false,ending=false,chapterDone=false;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='f')toggleFlash();if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='p')saveGame()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -90,10 +109,10 @@ function updateInventory(){let a=[];if(hasNote)a.push('BIGLIETTO');if(hasKey)a.p
 function toggleFlash(){flashOn=!flashOn&&battery>0;flashlight.visible=flashOn;$('#flashlight b').textContent=flashOn?'ON':'OFF'}
 $('#flashlight').onclick=toggleFlash;
 function saveGame(){const data={pos:[player.pos.x,player.pos.y,player.pos.z],yaw:player.yaw,pitch:player.pitch,battery,flashOn,hasNote,hasKey,inside,chapterDone,taken:pickups.map(p=>p.taken)};try{localStorage.setItem('silent-town-save-v03',JSON.stringify(data));toast('Partita salvata su questo dispositivo.')}catch(e){toast('Salvataggio non disponibile in questa sessione.')}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('silent-town-save-v03')||'null');if(!d)return false;player.pos.set(...d.pos);player.yaw=d.yaw;player.pitch=d.pitch;battery=d.battery;flashOn=d.flashOn;hasNote=d.hasNote;hasKey=d.hasKey;inside=d.inside;chapterDone=d.chapterDone;d.taken?.forEach((v,i)=>{if(pickups[i]){pickups[i].taken=v;pickups[i].obj.visible=!v}});room.visible=inside;updateInventory();objective(chapterDone?'CAPITOLO COMPLETATO':hasKey?'ENTRA NELLA CASA 07':hasNote?'TROVA LA CHIAVE':'TROVA IL BIGLIETTO');return true}catch(e){return false}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('silent-town-save-v03')||'null');if(!d)return false;player.pos.set(...d.pos);player.yaw=d.yaw;player.pitch=d.pitch;battery=d.battery;flashOn=d.flashOn;hasNote=d.hasNote;hasKey=d.hasKey;inside=d.inside;chapterDone=d.chapterDone;d.taken?.forEach((v,i)=>{if(pickups[i]){pickups[i].taken=v;pickups[i].obj.visible=!v}});room.visible=inside;const savedDoor=doors.find(v=>v.hero);if(savedDoor&&inside)savedDoor.open=true;updateInventory();objective(chapterDone?'CAPITOLO COMPLETATO':hasKey?'ENTRA NELLA CASA 07':hasNote?'TROVA LA CHIAVE':'TROVA IL BIGLIETTO');return true}catch(e){return false}}
 $('#save').onclick=saveGame;
 function nearestPickup(){let best=null,dist=2.2;for(const p of pickups){if(p.taken)continue;let d=player.pos.distanceTo(p.obj.position);if(d<dist){dist=d;best=p}}return best}
-function nearDoor(){let best=null,dist=3.1;for(const d of doors){if(d.hero&&!inside){let target=new THREE.Vector3(d.x,1.68,d.z+3.3);let v=player.pos.distanceTo(target);if(v<dist){best=d;dist=v}}}return best}
+function nearDoor(){const d=doors.find(v=>v.hero);if(!d)return null;const dx=Math.abs(player.pos.x-d.x),dz=Math.abs(player.pos.z-(d.frontZ+1.35));return dx<2.2&&dz<2.35?d:null}
 function interact(){
  if(!gameStarted||ending)return;
  const p=nearestPickup();if(p){p.taken=true;p.obj.visible=false;
@@ -102,10 +121,12 @@ function interact(){
   if(p.name==='batteria'){battery=Math.min(100,battery+35);toast('Batteria raccolta: +35%.');}
   updateInventory();return;
  }
- if(!inside){const d=nearDoor();if(d){if(!hasKey){toast('La porta è chiusa. Serve una chiave.');return}inside=true;room.visible=true;player.pos.set(0,1.68,-36.2);objective('ESAMINA IL FOGLIO');$('#hint').textContent='La casa è silenziosa. Il foglio sul tavolo sembra recente.';toast('La chiave gira nella serratura. Sei dentro.');saveGame();return}}
+ const door=nearDoor();
+ if(door&&!door.open){if(!hasKey){toast('La porta è chiusa. Serve una chiave.');return}door.open=true;toast('La serratura scatta. La porta si apre lentamente.');return}
+ if(door&&door.open&&!inside){door.open=false;toast('Hai richiuso la porta.');return}
  if(inside&&player.pos.distanceTo(new THREE.Vector3(.25,1.2,iz-1.3))<2.5&&!chapterDone){chapterDone=true;objective('SCEGLI IL FINALE');$('#hint').textContent='Il foglio racconta due verità. Premi INTERAGISCI per lasciare il paese o restare.';toast('Sul foglio c’è scritto il tuo nome.');return}
  if(inside&&chapterDone){
-  const atDoor=player.pos.distanceTo(new THREE.Vector3(0,1.68,-36.2))<2.8;
+  const atDoor=player.pos.distanceTo(new THREE.Vector3(0,1.68,iz+4.0))<2.8;
   const atTable=player.pos.distanceTo(new THREE.Vector3(.25,1.2,iz-1.3))<2.8;
   if(!atDoor&&!atTable){$('#hint').textContent='Scegli: torna alla porta per fuggire oppure resta al tavolo per scoprire la verità.';toast('La scelta è tua: PORTA oppure TAVOLO.');return}
   const escaped=atDoor;
@@ -120,10 +141,32 @@ function interact(){
 }
 $('#interact').onclick=interact;
 function collides(p){
+ const d=doors.find(v=>v.hero),frontZ=d?.frontZ??-34.67;
  if(Math.abs(p.x)>10.2||p.z>22||p.z< -108)return true;
- if(!inside){if(p.z<-32&&Math.abs(p.x)<4.8)return true;for(const h of houses){if(h.hero)continue;if(Math.abs(p.x-h.x)<h.w/2+.35&&Math.abs(p.z-h.z)<h.d/2+.35)return true}}
- else {if(Math.abs(p.x)>4.05||p.z> -34.2||p.z< -49.5)return true}
+ if(!inside){
+  for(const h of houses){
+   if(!h.hero){
+    if(Math.abs(p.x-h.x)<h.w/2+.38&&Math.abs(p.z-h.z)<h.d/2+.38)return true;
+   }
+  }
+  const inHouse=Math.abs(p.x)<4.55&&p.z<frontZ+.1&&p.z>frontZ-6.7;
+  if(inHouse){
+   const doorwayOpen=!!d?.open&&Math.abs(p.x)<.88&&p.z<frontZ+.1;
+   if(!doorwayOpen)return true;
+  }
+ }else{
+  const doorwayOpen=!!d?.open&&Math.abs(p.x)<.88&&p.z>frontZ-.1;
+  if(Math.abs(p.x)>4.08||p.z<frontZ-9.65)return true;
+  if(p.z>frontZ-.1&&!doorwayOpen)return true;
+ }
  return false;
+}
+function updateHouseState(){
+ const d=doors.find(v=>v.hero);if(!d)return;
+ const crossed=player.pos.z<d.frontZ-.38&&Math.abs(player.pos.x)<1.05;
+ const exited=player.pos.z>d.frontZ+.38;
+ if(crossed&&!inside){inside=true;room.visible=true;objective('ESAMINA IL FOGLIO');$('#hint').textContent='La casa è silenziosa. Il foglio sul tavolo sembra recente.';toast('Sei entrato nella casa 07.');saveGame()}
+ if(exited&&inside){inside=false;room.visible=false;toast('Sei uscito dalla casa 07.');saveGame()}
 }
 // Touch joystick and right-side look pad.
 let joy={active:false,id:null,x:0,y:0};const joyEl=$('#joystick'),stick=$('#stick');
@@ -145,6 +188,7 @@ renderer.domElement.addEventListener('click',()=>{if(gameStarted&&matchMedia('(p
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
  for(const p of pickups)if(!p.taken){p.obj.rotation.y+=dt*.7;p.obj.position.y=(p.name==='biglietto'?.08:.25)+Math.sin(t*2+p.obj.position.x)*.045}
+ for(const d of doors)if(d.hero&&d.pivot){const target=d.open?1.28:0;d.angle+=(target-d.angle)*Math.min(1,dt*5.5);d.pivot.rotation.y=d.angle;}
  if(gameStarted&&!ending){
   let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
   let r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
@@ -152,10 +196,11 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   const forward=new THREE.Vector3(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=new THREE.Vector3(Math.cos(player.yaw),0,-Math.sin(player.yaw));
   const delta=forward.multiplyScalar(f*player.speed*dt).add(right.multiplyScalar(r*player.speed*dt)),next=player.pos.clone().add(delta);
   if(!collides(next))player.pos.copy(next);
+  updateHouseState();
   camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
-  flashlight.position.copy(camera.position);flashTarget.position.copy(camera.position).add(new THREE.Vector3(-Math.sin(player.yaw),Math.sin(player.pitch),-Math.cos(player.yaw)).multiplyScalar(18));
+  flashlight.position.copy(camera.position).add(new THREE.Vector3(0,-.08,0));flashTarget.position.copy(camera.position).add(new THREE.Vector3(-Math.sin(player.yaw),Math.sin(player.pitch),-Math.cos(player.yaw)).multiplyScalar(24));flashlightFill.position.copy(camera.position);
   if(flashOn&&battery>0){battery=Math.max(0,battery-dt*.075);if(battery===0){flashOn=false;flashlight.visible=false;$('#flashlight b').textContent='OFF'}}
-  flashlight.visible=flashOn;$('#battery').textContent='TORCIA '+Math.round(battery)+'%';
+  flashlight.visible=flashOn;flashlightFill.intensity=flashOn?2.8:0;$('#battery').textContent='TORCIA '+Math.round(battery)+'%';
   // Presence patrols in the distance; if it gets close it follows, but does not attack.
   const dist=entity.position.distanceTo(new THREE.Vector3(player.pos.x,0,player.pos.z));
   if(dist<24&&dist>3.2){entityState='follow';entitySeen=true}
@@ -163,6 +208,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
   else if(entityState==='retreat'){entity.position.z-=dt*2.2;if(entity.position.distanceTo(new THREE.Vector3(player.pos.x,0,player.pos.z))>28)entityState='patrol'}
   else {entity.position.x=Math.sin(t*.25)*2;entity.position.z=-70+Math.sin(t*.18)*5}
   entity.visible=dist<38;
+  updateHouseState();
   const pickup=nearestPickup(),door=nearDoor();
   if(pickup)$('#hint').textContent='Premi INTERAGISCI per raccogliere: '+pickup.name.toUpperCase()+'.';
   else if(door)$('#hint').textContent=hasKey?'Premi INTERAGISCI per aprire la porta della casa 07.':'La casa 07 è chiusa. Cerca la chiave.';
