@@ -1,42 +1,39 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#070b0d">
-  <title>SILENT TOWN — Chapter 1</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b0d">
+<title>SILENT TOWN — Chapter 1</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="game"></div>
-  <div id="vignette"></div>
-  <div id="hud">
-    <div class="topline">
-      <div class="brand">SILENT TOWN <span>CHAPTER 1</span></div>
-      <div class="status"><span id="objective">TROVA LA CASA 07</span><span id="battery">TORCIA 100%</span></div>
-    </div>
-    <div id="hint">La strada è deserta. Trova la casa con il numero 07.</div>
-    <div id="crosshair"></div>
-    <div id="message" aria-live="polite"></div>
-    <div id="touch-ui">
-      <div id="joystick"><div id="stick"></div><small>MUOVITI</small></div>
-      <div id="look-pad"><span>TRASCINA PER GUARDARE</span></div>
-      <div class="actions">
-        <button id="flashlight" aria-label="Torcia">TORCIA <b>ON</b></button>
-        <button id="interact" aria-label="Interagisci">INTERAGISCI</button>
-      </div>
-    </div>
-    <div id="desktop-help">WASD: muovi · mouse: guarda · F: torcia · E: interagisci</div>
+<div id="game"></div><div id="vignette"></div>
+<div id="hud">
+  <div class="topline">
+    <div class="brand">SILENT TOWN <span>CHAPTER 1 · BUILD 0.3</span></div>
+    <div class="status"><span id="objective">TROVA IL BIGLIETTO</span><span id="battery">TORCIA 100%</span><span id="inventory">INVENTARIO: VUOTO</span></div>
   </div>
-  <div id="start-screen">
-    <div class="start-card">
-      <div class="eyebrow">UN PAESE CHE NON DOVREBBE ESISTERE</div>
-      <h1>SILENT<br><i>TOWN</i></h1>
-      <p>La nebbia copre ogni cosa. Qualcuno ha lasciato una luce accesa nella casa 07.</p>
-      <button id="start">ENTRA NEL PAESE</button>
-      <small>Esperienza 3D · Capitolo 1 · Usa le cuffie</small>
+  <div id="hint">La strada è deserta. Cerca qualcosa che brilla.</div>
+  <div id="crosshair"></div><div id="message" aria-live="polite"></div>
+  <div id="touch-ui">
+    <div id="joystick"><div id="stick"></div><small>MUOVITI</small></div>
+    <div id="look-pad"><span>TRASCINA PER GUARDARE</span></div>
+    <div class="actions">
+      <button id="flashlight">TORCIA <b>ON</b></button>
+      <button id="interact">INTERAGISCI</button>
+      <button id="save">SALVA</button>
     </div>
   </div>
-  <script type="module" src="game.js"></script>
-</body>
-</html>
+  <div id="desktop-help">WASD: muovi · mouse: guarda · F: torcia · E: interagisci · P: salva</div>
+</div>
+<div id="start-screen"><div class="start-card">
+  <div class="eyebrow">IL PAESE RICORDA OGNI PASSO</div>
+  <h1>SILENT<br><i>TOWN</i></h1>
+  <p>Trova il biglietto, entra nella casa 07 e scopri perché qualcuno ha lasciato la luce accesa.</p>
+  <button id="start">ENTRA NEL PAESE</button>
+  <button id="continue" class="secondary">CARICA PARTITA</button>
+  <small>3D · Esplorazione · Mistero · Nessuna musica in questa build</small>
+</div></div>
+<script type="module" src="game.js"></script>
+</body></html>
